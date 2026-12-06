@@ -1,0 +1,70 @@
+---
+- name: Provisionamento do Servidor Docker com WordPress e Nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Atualizar cache do apt e realizar upgrade do sistema
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Instalar pacotes pré-requisitos para o repositório do Docker
+      apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+        state: present
+
+    - name: Criar diretório para chaves GPG do apt
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Baixar chave GPG oficial do Docker
+      get_url:
+        url: https://download.docker.com/linux/debian/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: '0644'
+
+    - name: Adicionar repositório oficial do Docker (Debian Bookworm)
+      apt_repository:
+        repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable"
+        filename: docker
+        state: present
+
+    - name: Instalar Docker Engine e Docker Compose plugin
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        update_cache: yes
+        state: present
+
+    - name: Garantir que o serviço do Docker esteja iniciado e habilitado
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Adicionar usuário vagrant ao grupo docker
+      user:
+        name: vagrant
+        groups: docker
+        append: yes
+
+    - name: Copiar o arquivo docker-compose.yml para a VM
+      copy:
+        src: docker-compose.yml
+        dest: /home/vagrant/docker-compose.yml
+        owner: vagrant
+        group: vagrant
+        mode: '0644'
+
+    - name: Inicializar os containers com Docker Compose
+      command: docker compose -f /home/vagrant/docker-compose.yml up -d

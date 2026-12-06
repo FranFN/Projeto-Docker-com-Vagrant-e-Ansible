@@ -1,0 +1,49 @@
+services:
+  database:
+    image: mysql:8.0
+    container_name: database
+    restart: always
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - my:/var/lib/mysql
+    networks:
+      - wordpress
+
+  webserver:
+    image: wordpress:latest
+    container_name: webserver
+    restart: always
+    depends_on:
+      - database
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppassword
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - app:/var/www/html
+    networks:
+      - wordpress
+
+  webproxy:
+    image: ceboladequeijo/nginx-proxy:latest
+    container_name: webproxy
+    restart: always
+    depends_on:
+      - webserver
+    ports:
+      - "8080:8080"
+    networks:
+      - wordpress
+
+volumes:
+  app:
+  my:
+
+networks:
+  wordpress:
+    driver: bridge
