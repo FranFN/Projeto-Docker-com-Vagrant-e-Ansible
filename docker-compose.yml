@@ -4,10 +4,10 @@ services:
     container_name: database
     restart: always
     environment:
-      MYSQL_DATABASE: wordpress
-      MYSQL_USER: wpuser
-      MYSQL_PASSWORD: wppassword
-      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ${DATABASE_DB_NAME}
+      MYSQL_USER: ${DATABASE_USER_NAME}
+      MYSQL_PASSWORD: ${DATABASE_USER_PWD}
+      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PWD}
     volumes:
       - my:/var/lib/mysql
     networks:
@@ -21,9 +21,9 @@ services:
       - database
     environment:
       WORDPRESS_DB_HOST: database:3306
-      WORDPRESS_DB_USER: wpuser
-      WORDPRESS_DB_PASSWORD: wppassword
-      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: ${DATABASE_USER_NAME}
+      WORDPRESS_DB_PASSWORD: ${DATABASE_USER_PWD}
+      WORDPRESS_DB_NAME: ${DATABASE_DB_NAME}
     volumes:
       - app:/var/www/html
     networks:

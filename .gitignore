@@ -1,2 +1,4 @@
 .vagrant/
 *.log
+.env
+verifica-proj2.sh

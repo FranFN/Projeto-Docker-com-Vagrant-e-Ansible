@@ -58,13 +58,31 @@
         groups: docker
         append: yes
 
-    - name: Copiar o arquivo docker-compose.yml para a VM
+    - name: Criar diretório /opt/wordpress
+      file:
+        path: /opt/wordpress
+        state: directory
+        owner: vagrant
+        group: vagrant
+        mode: '0755'
+
+    - name: Copiar o arquivo docker-compose.yml para /opt/wordpress
       copy:
         src: docker-compose.yml
-        dest: /home/vagrant/docker-compose.yml
+        dest: /opt/wordpress/docker-compose.yml
         owner: vagrant
         group: vagrant
         mode: '0644'
 
+    - name: Copiar o arquivo .env para /opt/wordpress
+      copy:
+        src: .env
+        dest: /opt/wordpress/.env
+        owner: vagrant
+        group: vagrant
+        mode: '0600'
+
     - name: Inicializar os containers com Docker Compose
-      command: docker compose -f /home/vagrant/docker-compose.yml up -d
+      command: docker compose up -d
+      args:
+        chdir: /opt/wordpress
