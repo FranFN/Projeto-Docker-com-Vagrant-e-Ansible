@@ -7,6 +7,6 @@ Provisionamento automatizado de infraestrutura como código (IaC) para a discipl
 - **Ansible:** Atualiza o sistema, instala Docker/Docker Compose e sobe os containers.
 - **Docker Compose:** Orquestra WordPress (`webserver`), MySQL (`database`) e Nginx como proxy reverso L4 (`webproxy`) na porta `8080`.
 
-## Como executar
+## Como executar:
 ```bash
 vagrant up
