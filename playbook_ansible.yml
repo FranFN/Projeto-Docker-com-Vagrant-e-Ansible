@@ -7,7 +7,7 @@
     - name: Atualizar cache do apt e realizar upgrade do sistema
       apt:
         update_cache: yes
-        upgrade: dist
+        #upgrade: dist
 
     - name: Instalar pacotes pré-requisitos para o repositório do Docker
       apt:
